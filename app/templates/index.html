@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>稼働状況</title>
+</head>
+<body>
+  <h1>機械の稼働状況</h1>
+
+  <form method="get" action="/">
+    <select name="machine">
+      <option value="">すべての機械</option>
+      {% for m in machines %}
+      <option value="{{ m }}" {% if m == selected.machine %}selected{% endif %}>{{ m }}</option>
+      {% endfor %}
+    </select>
+    <select name="status">
+      <option value="">すべての状態</option>
+      {% for s in statuses %}
+      <option value="{{ s }}" {% if s == selected.status %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+    <input type="date" name="date" value="{{ selected.date }}">
+    <button>絞り込む</button>
+    <a href="/">クリア</a>
+  </form>
+
+  <p>{{ records|length }} 件</p>
+
+  <table border="1">
+    <tr><th>時刻</th><th>機械</th><th>状態</th></tr>
+    {% for r in records %}
+    <tr><td>{{ r.time }}</td><td>{{ r.machine }}</td><td>{{ r.status }}</td></tr>
+    {% endfor %}
+  </table>
+</body>
+</html>
