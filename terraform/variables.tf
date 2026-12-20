@@ -18,3 +18,8 @@ variable "image_tag" {
   default = "latest"
 }
 
+
+variable "alert_email" {
+  type        = string
+  description = "Email address for alarm notifications"
+}
