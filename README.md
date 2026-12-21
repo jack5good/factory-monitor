@@ -49,7 +49,7 @@ docker-compose.yml
 ```bash
 git clone git@github.com:jack5good/factory-monitor.git
 cd factory-monitor
-# .env を作る（DBのパスワードなど。Gitには入れません）
+cp .env.example .env   # パスワードなどを自分用に書きかえる
 docker compose up --build
 ```
 
