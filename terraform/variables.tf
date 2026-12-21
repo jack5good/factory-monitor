@@ -23,3 +23,18 @@ variable "alert_email" {
   type        = string
   description = "Email address for alarm notifications"
 }
+
+variable "github_repo" {
+  type    = string
+  default = "jack5good/factory-monitor"
+}
+
+variable "github_owner_id" {
+  type    = string
+  default = "195901641"
+}
+
+variable "github_repo_id" {
+  type    = string
+  default = "1484466802"
+}
