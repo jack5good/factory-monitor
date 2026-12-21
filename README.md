@@ -47,7 +47,7 @@ docker-compose.yml
 ## ローカルで動かす
 
 ```bash
-git clone git@github.com:jack5good/factory-monitor.git
+git clone https://github.com/jack5good/factory-monitor.git
 cd factory-monitor
 cp .env.example .env   # パスワードなどを自分用に書きかえる
 docker compose up --build
@@ -77,16 +77,16 @@ terraform output -raw app_url
 
 ## つまずいたことと学び
 
-**1. ブラウザでALBのURLが開けなかった**
+**1. ブラウザでALBのURLが開けなかった**  
 EdgeがHTTPをHTTPSに自動で切り替えていました。ALBにはHTTP(80)しか作っていないので、つながりません。さらに、`terraform output` の結果を引用符つきでコピーしていたことも原因でした。`terraform output -raw` を使い、`http://` を明示して解決しました。「接続できない」ときは、サーバー側だけでなく、**自分のブラウザ側の挙動**も疑うことを学びました。
 
-**2. 起動直後にアラームが鳴った（誤報）**
+**2. 起動直後にアラームが鳴った（誤報）**  
 アプリが立ち上がる前は、正常なアプリ数が0のため、アラームが `ALARM` になりました。しばらくして `OK` に戻りました。意図的にアプリを停止して、`ALARM` と `OK` の両方のメールが届くことも確認しました。なお、メールの時刻はUTCで表示されます。
 
-**3. Gitの中身が壊れた**
+**3. Gitの中身が壊れた**  
 VMを強制終了したあと、`.git/index` が壊れ、ブランチの参照ファイルが空になりました。`git clone` し直して復旧し、`diff` で差分がないことを確認しました。それ以降は、VMを閉じる前に `shutdown` し、こまめにpushするようにしています。
 
-**4. 秘密情報を公開しない**
+**4. 秘密情報を公開しない**  
 `.env`、`*.tfstate`、`*.tfvars`、`backend.hcl` は `.gitignore` に入れ、`git ls-files` で追跡されていないことを確認しました。AWSのアカウントIDや自宅のIPも、図や画面写真には載せていません。
 
 ## 月額費用の目安
