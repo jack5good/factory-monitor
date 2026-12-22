@@ -51,7 +51,7 @@ resource "aws_iam_role_policy" "github_actions" {
           "ecr:InitiateLayerUpload",
           "ecr:UploadLayerPart",
           "ecr:CompleteLayerUpload",
-          "ecr:PutImage"
+          "ecr:PutImage", "ecr:BatchGetImage"
         ]
         Resource = data.aws_ecr_repository.app.arn
       },
