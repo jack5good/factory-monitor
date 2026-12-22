@@ -11,6 +11,10 @@
 - 人は、画面で一覧を見る・絞り込むだけ（人が手入力で登録しない）
 - AWS上では、アプリが止まったらメールで通知される
 
+### 画面
+
+![アプリの画面](docs/screenshot.png)
+
 ## 使っている技術
 
 | 分類 | 内容 |
@@ -75,6 +79,21 @@ terraform output -raw app_url
 - `terraform.tfvars`（自宅IP、通知先メール）と `backend.hcl`（S3バケット名）は、**公開しないためGitに入れていません**。
 - 使い終わったら、課金を止めるために `terraform destroy` で全部消します。
 
+## 自動デプロイ（GitHub Actions）
+
+`main` ブランチで `app/`、`Dockerfile`、`requirements.txt` を変更して push すると、GitHub Actions（`.github/workflows/deploy.yml`）が動き、イメージのビルド、ECRへの push、ECSサービスの更新までを自動で行います。
+
+- **認証はOIDC**：AWSのアクセスキーをGitHubに保存せず、実行のたびに、短時間だけ使える権限（IAMロール）を借りる
+- **最小権限**：ロールに許可したのは、ECRへのイメージ送信と、ECSサービスの更新だけ
+- **信頼条件**：このリポジトリの `main` ブランチからの実行にだけ、ロールを貸す
+- **切り替えスイッチ**：リポジトリ変数 `DEPLOY_ENABLED` が `true` のときだけ動く（AWSを止めている間は `false`）
+- **動作確認**：画面のタイトルを変えて push し、手動操作なしで画面が更新されることを確認した（確認後、AWSは `terraform destroy` で削除）
+
+自動デプロイで、つまずいたこと：
+
+- ECRへの push が `403 Forbidden` で失敗した → ロールに `ecr:BatchGetImage` が足りなかったので、権限を追加して解決
+- 公開リポジトリのActionsログに、AWSのアカウントIDが出ていた → `::add-mask::` でログ上の伏せ字にして、IDが出た実行ログは削除
+
 ## つまずいたことと学び
 
 **1. ブラウザでALBのURLが開けなかった**  
@@ -113,7 +132,6 @@ VMを強制終了したあと、`.git/index` が壊れ、ブランチの参照�
 - **DBの削除保護とバックアップ**：`deletion_protection` を有効にし、バックアップを保持する
 - **DBのマルチAZ化**：障害時に自動で切り替える
 - **アクセス制限の見直し**：自宅IP限定をやめ、認証（ログイン）を付ける
-- **自動デプロイ**：GitHub ActionsとOIDCで、手作業なしにECSへ反映する
 - **監視の強化**：CPU、エラー率、DB接続数のアラームを追加する
 
 ## ライセンス
