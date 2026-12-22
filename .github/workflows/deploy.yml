@@ -33,6 +33,9 @@ jobs:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
 
+      - name: Mask AWS account ID
+        run: echo "::add-mask::$(aws sts get-caller-identity --query Account --output text)"
+
       - name: Login to Amazon ECR
         id: ecr
         uses: aws-actions/amazon-ecr-login@v2
